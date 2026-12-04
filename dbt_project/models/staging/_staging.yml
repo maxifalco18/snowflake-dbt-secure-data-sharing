@@ -1,0 +1,59 @@
+version: 2
+
+sources:
+  - name: partner_raw
+    database: PARTNER_COLLAB_DB
+    schema: RAW
+    description: Raw partner event and customer segment tables populated via Snowpipe and COPY INTO.
+    loaded_at_field: INGESTED_AT_UTC
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+    tables:
+      - name: RAW_PARTNER_EVENTS
+        description: Raw JSONL partner telemetry events landed from S3 external stage.
+        columns:
+          - name: EVENT_ID
+            tests: [not_null, unique]
+          - name: PARTNER_ID
+            tests: [not_null]
+      - name: RAW_CUSTOMER_SEGMENTS
+        description: Partner customer audience segments with explicit opt-in consent.
+        columns:
+          - name: CUSTOMER_EMAIL
+            tests: [not_null]
+
+models:
+  - name: stg_partner_events
+    description: Deduplicated staging view of partner events with PII hashed via SHA-256 macro.
+    columns:
+      - name: event_id
+        description: Globally unique deterministic event identifier.
+        tests: [not_null, unique]
+      - name: partner_id
+        description: Source partner identifier.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["PARTNER_ALPHA", "PARTNER_BETA", "PARTNER_GAMMA"]
+      - name: user_hash
+        description: Salted SHA-256 hash of normalized user email for privacy-preserving joins.
+        tests: [not_null]
+      - name: event_type
+        description: Telemetry action type.
+        tests:
+          - accepted_values:
+              values: ["impression", "click", "conversion"]
+
+  - name: stg_customer_segments
+    description: Consented partner customer segments with hashed join keys.
+    columns:
+      - name: partner_id
+        description: Partner owning the segment classification.
+        tests: [not_null]
+      - name: user_hash
+        description: Salted SHA-256 hash of normalized customer email.
+        tests: [not_null]
+      - name: segment_name
+        description: Audience segment label.
+        tests: [not_null]

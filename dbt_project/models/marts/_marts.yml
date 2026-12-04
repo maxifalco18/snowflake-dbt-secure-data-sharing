@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: fct_partner_events_incremental
+    description: Incremental merge fact table of deduplicated partner events with 3-day late-arriving lookback.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: event_id
+        data_type: varchar
+        description: Primary unique key of the partner event.
+        tests: [not_null, unique]
+      - name: partner_id
+        data_type: varchar
+        description: Partner identifier used for row-access tenant isolation.
+        tests: [not_null]
+      - name: user_hash
+        data_type: varchar
+        description: Salted SHA-256 hashed user identifier.
+        tests: [not_null]
+      - name: event_type
+        data_type: varchar
+        description: Normalized event type (impression, click, conversion).
+        tests: [not_null]
+      - name: campaign_id
+        data_type: varchar
+        description: Marketing campaign identifier.
+      - name: revenue_usd
+        data_type: number
+        description: Attribution revenue amount in USD.
+        tests: [not_null]
+      - name: event_ts_utc
+        data_type: timestamp_ntz
+        description: Event timestamp in UTC.
+        tests: [not_null]
+      - name: event_date
+        data_type: date
+        description: Truncated UTC calendar date for clustering.
+        tests: [not_null]
+      - name: _dbt_loaded_at_utc
+        data_type: timestamp_ltz
+        description: Audit timestamp when dbt processed the record.
+      - name: _dbt_invocation_id
+        data_type: varchar
+        description: Audit dbt invocation UUID.
+
+  - name: mart_clean_room_audience_overlap
+    description: Privacy-preserving clean-room mart exposing cross-partner cohorts meeting k-anonymity >= 50.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: partner_a_id
+        data_type: varchar
+        description: Partner originating the event stream.
+        tests: [not_null]
+      - name: partner_b_id
+        data_type: varchar
+        description: Collaborating partner owning the matched segment.
+        tests: [not_null]
+      - name: segment_name
+        data_type: varchar
+        description: Audience segment label.
+        tests: [not_null]
+      - name: campaign_id
+        data_type: varchar
+        description: Campaign identifier.
+      - name: window_date
+        data_type: date
+        description: Aggregation date window.
+        tests: [not_null]
+      - name: overlap_users_count
+        data_type: number
+        description: Distinct matched users (strictly enforced >= 50).
+        tests: [not_null]
+      - name: total_conversion_revenue_usd
+        data_type: number
+        description: Sum of conversion revenue across the matched cohort.
+        tests: [not_null]
+      - name: avg_order_value_usd
+        data_type: number
+        description: Average non-zero conversion order value in USD.
+        tests: [not_null]
+      - name: _dbt_loaded_at_utc
+        data_type: timestamp_ltz
+        description: Audit timestamp when dbt processed the cohort.
+      - name: _dbt_invocation_id
+        data_type: varchar
+        description: Audit dbt invocation UUID.

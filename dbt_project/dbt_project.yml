@@ -1,0 +1,34 @@
+name: "partner_clean_room"
+version: "1.0.0"
+config-version: 2
+
+profile: "partner_clean_room"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  clean_room_min_group_size: 50
+  incremental_lookback_days: 3
+  pii_salt: "{{ env_var('CLEAN_ROOM_PII_SALT', 'dev-local-salt-change-in-prod') }}"
+
+models:
+  partner_clean_room:
+    staging:
+      +schema: STAGING
+      +materialized: view
+    intermediate:
+      +schema: ANALYTICS
+      +materialized: ephemeral
+    marts:
+      +schema: ANALYTICS
+      +materialized: table
+      +post-hook:
+        - "{{ grant_select_role('ROLE_ANALYST_INTERNAL') }}"

@@ -1,0 +1,16 @@
+# Copy to ~/.dbt/profiles.yml and supply credentials via environment variables.
+# Never commit real passwords, private keys, or Snowflake account locators.
+partner_clean_room:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: ROLE_DATA_ENGINEER
+      database: PARTNER_COLLAB_DB
+      warehouse: WH_TRANSFORM_S
+      schema: STAGING
+      threads: 4
+      client_session_keep_alive: false

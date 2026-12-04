@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_partner_overlap_enriched
+    description: Cross-partner hashed user intersection joining incremental events with consented segments.
+    columns:
+      - name: partner_a_id
+        description: Partner originating the campaign event.
+      - name: partner_b_id
+        description: Collaborating partner owning the matched customer segment.
+      - name: user_hash
+        description: Salted SHA-256 join key (never exposed to consumers).
