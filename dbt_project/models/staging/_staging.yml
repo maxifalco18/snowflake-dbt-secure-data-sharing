@@ -14,7 +14,12 @@ sources:
         description: Raw JSONL partner telemetry events landed from S3 external stage.
         columns:
           - name: EVENT_ID
-            tests: [not_null, unique]
+            tests:
+              - not_null
+              # Files can be delivered twice; staging removes the duplicates.
+              - unique:
+                  config:
+                    severity: warn
           - name: PARTNER_ID
             tests: [not_null]
       - name: RAW_CUSTOMER_SEGMENTS
