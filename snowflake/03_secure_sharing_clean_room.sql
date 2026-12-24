@@ -2,6 +2,7 @@
 -- 03_secure_sharing_clean_room.sql
 -- Purpose: Clean-Room Aggregation Policies (k-anonymity >= 50), Secure Views,
 --          Outbound Snowflake Secure Data Sharing, and Reader Account pattern.
+-- Run after: dbt build (the secure view reads a table that dbt creates).
 -- =============================================================================
 
 USE ROLE SYSADMIN;
@@ -37,9 +38,8 @@ SELECT
 FROM PARTNER_COLLAB_DB.ANALYTICS.MART_CLEAN_ROOM_AUDIENCE_OVERLAP
 WHERE OVERLAP_USERS_COUNT >= 50;
 
--- Apply aggregation policy to underlying clean-room table if exposed directly:
--- ALTER TABLE PARTNER_COLLAB_DB.ANALYTICS.MART_CLEAN_ROOM_AUDIENCE_OVERLAP
---     SET AGGREGATION POLICY AP_CLEAN_ROOM_K50;
+-- The aggregation policy belongs on the user-level fact table (04_attach_policies.sql):
+-- each row of the mart is already a cohort of at least 50 users.
 
 -- -----------------------------------------------------------------------------
 -- 3. Outbound Snowflake Secure Data Sharing (Zero-Copy Cross-Account Share)

@@ -32,6 +32,8 @@ def test_dbt_yaml_files_are_valid_and_marts_enforce_contracts() -> None:
         for col in model["columns"]:
             assert col.get("description"), f"Missing description on {model['name']}.{col['name']}"
             assert col.get("data_type"), f"Missing data_type on {model['name']}.{col['name']}"
+            # A bare NUMBER is NUMBER(38, 0) in Snowflake and would round amounts to integers.
+            assert col["data_type"] != "number", f"Missing scale on {model['name']}.{col['name']}"
 
 
 def test_dbt_sql_and_macros_parse_as_valid_jinja() -> None:
@@ -56,6 +58,10 @@ def test_snowflake_sql_contains_expected_ingestion_and_clean_room_policies() -> 
     for keyword in ("AGGREGATION POLICY", "MIN_GROUP_SIZE => 50", "SECURE VIEW", "CREATE SHARE"):
         assert keyword in share_sql
 
+    attach_sql = (SQL_DIR / "04_attach_policies.sql").read_text(encoding="utf-8")
+    for keyword in ("ADD ROW ACCESS POLICY", "SET PROJECTION POLICY", "SET AGGREGATION POLICY"):
+        assert keyword in attach_sql
+
     # Guard against accidental hardcoded passwords or AWS secret keys.
-    combined = ingest_sql + gov_sql + share_sql
+    combined = ingest_sql + gov_sql + share_sql + attach_sql
     assert "AKIA" not in combined

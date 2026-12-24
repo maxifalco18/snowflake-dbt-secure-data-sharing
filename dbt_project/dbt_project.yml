@@ -12,12 +12,10 @@ macro-paths: ["macros"]
 
 clean-targets:
   - "target"
-  - "dbt_packages"
 
 vars:
   clean_room_min_group_size: 50
   incremental_lookback_days: 3
-  pii_salt: "{{ env_var('CLEAN_ROOM_PII_SALT', 'dev-local-salt-change-in-prod') }}"
 
 models:
   partner_clean_room:

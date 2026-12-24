@@ -27,7 +27,7 @@ models:
         data_type: varchar
         description: Marketing campaign identifier.
       - name: revenue_usd
-        data_type: number
+        data_type: number(12, 2)
         description: Attribution revenue amount in USD.
         tests: [not_null]
       - name: event_ts_utc
@@ -71,15 +71,15 @@ models:
         description: Aggregation date window.
         tests: [not_null]
       - name: overlap_users_count
-        data_type: number
+        data_type: number(38, 0)
         description: Distinct matched users (strictly enforced >= 50).
         tests: [not_null]
       - name: total_conversion_revenue_usd
-        data_type: number
+        data_type: number(18, 2)
         description: Sum of conversion revenue across the matched cohort.
         tests: [not_null]
       - name: avg_order_value_usd
-        data_type: number
+        data_type: number(18, 2)
         description: Average non-zero conversion order value in USD.
         tests: [not_null]
       - name: _dbt_loaded_at_utc

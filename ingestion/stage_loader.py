@@ -131,7 +131,15 @@ def run_local_pipeline(
             segment_name,
             consent_opt_in,
             updated_at_utc
-        FROM raw.raw_customer_segments
+        FROM (
+            -- Latest record first, consent afterwards: an opt-out must win over an old opt-in
+            SELECT *
+            FROM raw.raw_customer_segments
+            QUALIFY ROW_NUMBER() OVER (
+                PARTITION BY partner_id, lower(trim(customer_email)), segment_name
+                ORDER BY updated_at_utc DESC
+            ) = 1
+        )
         WHERE consent_opt_in = TRUE;
         """,
         [pii_salt],
